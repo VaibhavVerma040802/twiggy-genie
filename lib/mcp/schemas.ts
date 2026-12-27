@@ -48,16 +48,45 @@ export const orderItemSchema = z.object({
 
 // 1. search_restaurants
 export const searchRestaurantsInputSchema = z.object({
-  query: z.string().trim().min(1).optional(),
-  cuisine: z.string().trim().min(1).optional(),
-  veg_only: z.boolean().optional(),
-  max_price: z.number().int().positive().optional(),
-  min_rating: z.number().min(0).max(5).optional(),
-  max_eta: z.number().int().positive().optional(),
-  max_spice: z.number().int().min(0).max(5).optional(),
-  min_spice: z.number().int().min(0).max(5).optional(),
-  exclude_allergens: z.array(z.enum(ALLERGEN_INPUT_VALUES)).optional(),
-  limit: z.number().int().min(1).max(25).default(10),
+  query: z
+    .string()
+    .trim()
+    .min(1)
+    .optional()
+    .describe(
+      "Optional dish or restaurant name keyword (e.g. 'dosa', 'biryani'). Do NOT put adjectives like 'spicy', 'mild', 'veg', 'cheap', or 'fast' here — use min_spice, max_spice, veg_only, max_price, or max_eta."
+    ),
+  cuisine: z
+    .string()
+    .trim()
+    .min(1)
+    .optional()
+    .describe(
+      "Exact cuisine: Biryani, Chinese, Desserts, Healthy, North Indian, Seafood, South Indian, or Street Food."
+    ),
+  veg_only: z.boolean().optional().describe("Restrict to vegetarian dishes."),
+  max_price: z.number().int().positive().optional().describe("Maximum dish price in rupees."),
+  min_rating: z.number().min(0).max(5).optional().describe("Minimum restaurant rating (0-5)."),
+  max_eta: z.number().int().positive().optional().describe("Maximum delivery ETA in minutes."),
+  max_spice: z
+    .number()
+    .int()
+    .min(0)
+    .max(5)
+    .optional()
+    .describe("Maximum spice level (0-5). Use 1 or 2 for mild/less spicy."),
+  min_spice: z
+    .number()
+    .int()
+    .min(0)
+    .max(5)
+    .optional()
+    .describe("Minimum spice level (0-5). Use 3 or 4 for spicy."),
+  exclude_allergens: z
+    .array(z.enum(ALLERGEN_INPUT_VALUES))
+    .optional()
+    .describe("Extra allergens to exclude (e.g. ['peanut'])."),
+  limit: z.number().int().min(1).max(25).default(10).describe("Max restaurants to return (use 5 when picking one option)."),
 });
 
 export const searchRestaurantsOutputSchema = z.object({
