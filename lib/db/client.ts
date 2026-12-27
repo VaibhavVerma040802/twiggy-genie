@@ -1,5 +1,6 @@
 import { neon } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-http";
+import * as schema from "./schema";
 
 /**
  * Returns a Drizzle client backed by Neon's HTTP serverless driver.
@@ -12,5 +13,7 @@ export function getDb() {
     throw new Error("DATABASE_URL is not configured");
   }
   const sql = neon(url);
-  return drizzle({ client: sql });
+  return drizzle({ client: sql, schema });
 }
+
+export type DbClient = ReturnType<typeof getDb>;
