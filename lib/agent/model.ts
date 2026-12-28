@@ -54,7 +54,7 @@ export function isRateLimitError(err: unknown): boolean {
   const status =
     (err as { statusCode?: number; status?: number })?.statusCode ??
     (err as { status?: number })?.status;
-  return status === 429 || /\b429\b|rate.?limit|tokens per day|\bTPD\b/i.test(msg);
+  return status === 429 || /\b429\b|rate.?limit|tokens per day|requests per day|\bTPD\b|\bRPD\b/i.test(msg);
 }
 
 export async function retryOn429<T>(
@@ -69,7 +69,7 @@ export async function retryOn429<T>(
       const msg = err instanceof Error ? err.message : String(err);
       if (!isRateLimitError(err) || attempt >= maxRetries) throw err;
       // Don't sleep minutes for daily quota exhaustion; let caller fall back immediately.
-      if (/tokens per day|\bTPD\b/i.test(msg)) throw err;
+      if (/tokens per day|requests per day|\bTPD\b|\bRPD\b/i.test(msg)) throw err;
       attempt += 1;
       const waitMatch = msg.match(/try again in\s+(\d+(?:\.\d+)?)s/i);
       const waitMs = waitMatch
