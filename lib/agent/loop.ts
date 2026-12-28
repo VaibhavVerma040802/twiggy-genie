@@ -77,7 +77,7 @@ import {
   type TraceEntryLike,
 } from "./confirmationGate";
 import type { GenieMcpClient } from "./mcpClient";
-import { resolveModel, retryOn429 } from "./model";
+import { isRateLimitError, resolveModel, retryOn429 } from "./model";
 import { buildSystemPrompt } from "./prompt";
 
 export interface AgentToolTrace extends TraceEntryLike {
@@ -291,16 +291,18 @@ export async function runGenieTurn(
   let inputTokens = 0;
   let outputTokens = 0;
   let totalTokens = 0;
+  let activeProvider = provider;
+  let activeModelId = modelId;
 
-  await retryOn429(async () => {
+  const runWithModel = async (targetModel: typeof model) => {
     fullText = "";
     let streamError: unknown = null;
     const result = streamText({
-      model,
+      model: targetModel,
       system,
       messages,
       tools,
-      maxRetries: 2,
+      maxRetries: 1,
       stopWhen: stepCountIs(maxSteps),
       onError: ({ error }) => {
         streamError = error;
@@ -320,7 +322,21 @@ export async function runGenieTurn(
     inputTokens = usage.inputTokens ?? 0;
     outputTokens = usage.outputTokens ?? 0;
     totalTokens = usage.totalTokens ?? inputTokens + outputTokens;
-  });
+  };
+
+  try {
+    await retryOn429(() => runWithModel(model));
+  } catch (err) {
+    // If Groq's primary model hits its daily/minute token cap, fall back cleanly to gpt-oss-20b.
+    if (provider === "groq" && modelId !== "openai/gpt-oss-20b" && isRateLimitError(err)) {
+      const fallback = resolveModel("openai/gpt-oss-20b");
+      activeProvider = fallback.provider;
+      activeModelId = fallback.modelId;
+      await retryOn429(() => runWithModel(fallback.model));
+    } else {
+      throw err;
+    }
+  }
 
   const latencyMs = Date.now() - startMs;
   const output: RunGenieTurnResult = {
@@ -328,8 +344,8 @@ export async function runGenieTurn(
     toolTrace,
     usage: { inputTokens, outputTokens, totalTokens },
     latencyMs,
-    provider,
-    modelId,
+    provider: activeProvider,
+    modelId: activeModelId,
     preview: latestPreview,
     cart: latestCart,
     order: latestOrder,

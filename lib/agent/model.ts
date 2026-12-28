@@ -8,7 +8,7 @@ export interface ResolvedModel {
   model: LanguageModel;
 }
 
-export function resolveModel(): ResolvedModel {
+export function resolveModel(overrideModelId?: string): ResolvedModel {
   const requested = (process.env.LLM_PROVIDER ?? "").trim().toLowerCase();
   const hasGoogle = Boolean(process.env.GOOGLE_GENERATIVE_AI_API_KEY?.trim());
   const hasGroq = Boolean(process.env.GROQ_API_KEY?.trim());
@@ -28,7 +28,7 @@ export function resolveModel(): ResolvedModel {
     );
   }
 
-  const configuredModel = process.env.LLM_MODEL?.trim();
+  const configuredModel = overrideModelId?.trim() || process.env.LLM_MODEL?.trim();
   const modelId =
     configuredModel &&
     ((provider === "groq" && !configuredModel.startsWith("gemini")) ||
@@ -49,6 +49,14 @@ export function resolveModel(): ResolvedModel {
   return { provider, modelId, model: google(modelId) };
 }
 
+export function isRateLimitError(err: unknown): boolean {
+  const msg = err instanceof Error ? err.message : String(err);
+  const status =
+    (err as { statusCode?: number; status?: number })?.statusCode ??
+    (err as { status?: number })?.status;
+  return status === 429 || /\b429\b|rate.?limit|tokens per day|\bTPD\b/i.test(msg);
+}
+
 export async function retryOn429<T>(
   fn: () => Promise<T>,
   maxRetries = 2
@@ -59,10 +67,9 @@ export async function retryOn429<T>(
       return await fn();
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
-      const status = (err as { statusCode?: number; status?: number })?.statusCode ??
-        (err as { status?: number })?.status;
-      const isRateLimit = status === 429 || /\b429\b|rate.?limit/i.test(msg);
-      if (!isRateLimit || attempt >= maxRetries) throw err;
+      if (!isRateLimitError(err) || attempt >= maxRetries) throw err;
+      // Don't sleep minutes for daily quota exhaustion; let caller fall back immediately.
+      if (/tokens per day|\bTPD\b/i.test(msg)) throw err;
       attempt += 1;
       const waitMatch = msg.match(/try again in\s+(\d+(?:\.\d+)?)s/i);
       const waitMs = waitMatch
