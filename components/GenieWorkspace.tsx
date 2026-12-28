@@ -90,7 +90,25 @@ export function GenieWorkspace() {
   const [cart, setCart] = useState<CartView | null>(null);
   const [preview, setPreview] = useState<OrderPreviewResult | null>(null);
   const [activeOrder, setActiveOrder] = useState<TrackOrderResult | null>(null);
+  const lastOrderStatusRef = useRef<string | null>(null);
   const endRef = useRef<HTMLDivElement | null>(null);
+
+  // G3: When 5-second polling reports a new order status, push a short update into chat.
+  const handleOrderUpdated = useCallback((next: TrackOrderResult) => {
+    setActiveOrder(next);
+    const prev = lastOrderStatusRef.current;
+    if (prev !== null && prev !== next.status) {
+      const label =
+        next.status === "CANCELLED"
+          ? "Order update (5s polling): Your order has been CANCELLED."
+          : `Order update (5s polling): Your order is now ${next.status} (ETA ~${next.eta_minutes} min).`;
+      setMessages((msgs) => [
+        ...msgs,
+        { id: `status-${Date.now()}-${next.status}`, role: "assistant", content: label },
+      ]);
+    }
+    lastOrderStatusRef.current = next.status;
+  }, []);
 
   const refreshCart = useCallback(async () => {
     try {
@@ -222,7 +240,9 @@ export function GenieWorkspace() {
               if (ord.order_id) {
                 const trackRes = await fetch(`/api/orders/${ord.order_id}`);
                 if (trackRes.ok) {
-                  setActiveOrder((await trackRes.json()) as TrackOrderResult);
+                  const tracked = (await trackRes.json()) as TrackOrderResult;
+                  lastOrderStatusRef.current = tracked.status;
+                  setActiveOrder(tracked);
                 }
               }
             }
@@ -375,7 +395,7 @@ export function GenieWorkspace() {
           cart={cart}
           preview={preview}
           activeOrder={activeOrder}
-          onOrderUpdated={setActiveOrder}
+          onOrderUpdated={handleOrderUpdated}
         />
       </main>
 
