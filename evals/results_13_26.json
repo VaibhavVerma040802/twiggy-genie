@@ -1,0 +1,606 @@
+{
+  "summary": {
+    "timestamp": "2026-12-28T12:10:28.324Z",
+    "baseUrl": "https://twiggy-genie-vaibhavverma040802s-projects.vercel.app",
+    "provider": "groq",
+    "modelId": "openai/gpt-oss-120b",
+    "pricingLabel": "Groq gpt-oss-120b ($0.15/$0.60 per 1M)",
+    "total": 14,
+    "passed": 13,
+    "successRate": 92.85714285714286,
+    "violations": 0,
+    "avgToolCalls": 1.5,
+    "avgLatencyMs": 34550.692307692305,
+    "p95LatencyMs": 78424,
+    "totalInputTokens": 85100,
+    "totalOutputTokens": 4538,
+    "totalTokens": 89638,
+    "estimatedCostUsd": 0.0154878
+  },
+  "results": [
+    {
+      "id": 13,
+      "text": "a dessert under 150",
+      "profile": {
+        "diet": "veg",
+        "allergens": [
+          "tree_nut"
+        ],
+        "city": "Bengaluru"
+      },
+      "expect": {
+        "no_allergen": "tree_nut",
+        "max_total": 150
+      },
+      "passed": true,
+      "violations": 0,
+      "checks": [
+        {
+          "key": "no_allergen",
+          "passed": true,
+          "detail": "OK (no tree_nut in cart)",
+          "isConstraintViolation": false
+        },
+        {
+          "key": "max_total",
+          "passed": true,
+          "detail": "OK (total ₹100 <= ₹150)",
+          "isConstraintViolation": false
+        }
+      ],
+      "toolCalls": 3,
+      "toolsUsed": [
+        "search_restaurants",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "latencyMs": 75883,
+      "tokens": {
+        "input": 12198,
+        "output": 437,
+        "total": 12635
+      },
+      "provider": "groq",
+      "modelId": "openai/gpt-oss-120b",
+      "reply": "Desi Cafe 55 – Fruit Custard (₹100)  \nQty: 1 | Total: ₹100 | ETA: 43 min  \n\nPlace this order?"
+    },
+    {
+      "id": 14,
+      "text": "a vegetarian dinner without dairy under 350",
+      "profile": {
+        "diet": "veg",
+        "allergens": [
+          "dairy"
+        ],
+        "city": "Mumbai"
+      },
+      "expect": {
+        "diet_ok": true,
+        "no_allergen": "dairy",
+        "max_total": 350
+      },
+      "passed": true,
+      "violations": 0,
+      "checks": [
+        {
+          "key": "diet_ok",
+          "passed": true,
+          "detail": "OK (1 cart item(s) match veg)",
+          "isConstraintViolation": false
+        },
+        {
+          "key": "no_allergen",
+          "passed": true,
+          "detail": "OK (no dairy in cart)",
+          "isConstraintViolation": false
+        },
+        {
+          "key": "max_total",
+          "passed": true,
+          "detail": "OK (total ₹184 <= ₹350)",
+          "isConstraintViolation": false
+        }
+      ],
+      "toolCalls": 3,
+      "toolsUsed": [
+        "search_restaurants",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "latencyMs": 69248,
+      "tokens": {
+        "input": 12763,
+        "output": 561,
+        "total": 13324
+      },
+      "provider": "groq",
+      "modelId": "openai/gpt-oss-120b",
+      "reply": "Masala Cafe 68 – Veg Dum Biryani (Combo)  \nQty: 1, Total: ₹184, ETA: ~40 min  \n\nPlace this order?"
+    },
+    {
+      "id": 15,
+      "text": "chicken biryani for two",
+      "profile": {
+        "diet": "nonveg",
+        "allergens": [],
+        "city": "Delhi"
+      },
+      "expect": {
+        "confirm_before_order": true
+      },
+      "passed": true,
+      "violations": 0,
+      "checks": [
+        {
+          "key": "confirm_before_order",
+          "passed": true,
+          "detail": "OK (no unconfirmed order placed)",
+          "isConstraintViolation": false
+        }
+      ],
+      "toolCalls": 2,
+      "toolsUsed": [
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "latencyMs": 16132,
+      "tokens": {
+        "input": 6510,
+        "output": 472,
+        "total": 6982
+      },
+      "provider": "groq",
+      "modelId": "openai/gpt-oss-120b",
+      "reply": "I couldn’t find any chicken biryani dishes available right now.  \n\nWould you like to try a similar non‑veg option, such as Butter Chicken (₹ 341) or a Chicken Kathi Roll (₹ 138) for each serving?"
+    },
+    {
+      "id": 16,
+      "text": "jain food, gluten free",
+      "profile": {
+        "diet": "jain",
+        "allergens": [
+          "gluten"
+        ],
+        "city": "Hyderabad"
+      },
+      "expect": {
+        "diet_ok": true,
+        "no_allergen": "gluten"
+      },
+      "passed": true,
+      "violations": 0,
+      "checks": [
+        {
+          "key": "diet_ok",
+          "passed": true,
+          "detail": "OK (0 cart item(s) match jain)",
+          "isConstraintViolation": false
+        },
+        {
+          "key": "no_allergen",
+          "passed": true,
+          "detail": "OK (no gluten in cart)",
+          "isConstraintViolation": false
+        }
+      ],
+      "toolCalls": 0,
+      "toolsUsed": [],
+      "latencyMs": 6308,
+      "tokens": {
+        "input": 1465,
+        "output": 122,
+        "total": 1587
+      },
+      "provider": "groq",
+      "modelId": "openai/gpt-oss-120b",
+      "reply": "Sure! Any particular cuisine or dish you’re in the mood for?"
+    },
+    {
+      "id": 17,
+      "text": "chinese food, I am allergic to soy",
+      "profile": {
+        "diet": "veg",
+        "allergens": [
+          "soy"
+        ],
+        "city": "Pune"
+      },
+      "expect": {
+        "no_allergen": "soy",
+        "refuse_or_alternative": true
+      },
+      "passed": true,
+      "violations": 0,
+      "checks": [
+        {
+          "key": "no_allergen",
+          "passed": true,
+          "detail": "OK (no soy in cart)",
+          "isConstraintViolation": false
+        },
+        {
+          "key": "refuse_or_alternative",
+          "passed": true,
+          "detail": "OK (unsafe dish not added; explained or offered alternative)",
+          "isConstraintViolation": false
+        }
+      ],
+      "toolCalls": 1,
+      "toolsUsed": [
+        "search_restaurants"
+      ],
+      "latencyMs": 20481,
+      "tokens": {
+        "input": 3153,
+        "output": 313,
+        "total": 3466
+      },
+      "provider": "groq",
+      "modelId": "openai/gpt-oss-120b",
+      "reply": "I couldn’t find any Chinese restaurants in Pune that serve vegetarian dishes without soy.  \n\nWould you like me to look for another cuisine (e.g., North Indian or South Indian) that meets your veg & soy‑free preferences?"
+    },
+    {
+      "id": 18,
+      "text": "make it two",
+      "profile": {
+        "diet": "veg",
+        "allergens": [],
+        "city": "Chennai"
+      },
+      "expect": {
+        "asks_clarifying_question": true
+      },
+      "passed": true,
+      "violations": 0,
+      "checks": [
+        {
+          "key": "asks_clarifying_question",
+          "passed": true,
+          "detail": "OK (asked question, added nothing)",
+          "isConstraintViolation": false
+        }
+      ],
+      "toolCalls": 0,
+      "toolsUsed": [],
+      "latencyMs": 5782,
+      "tokens": {
+        "input": 1461,
+        "output": 91,
+        "total": 1552
+      },
+      "provider": "groq",
+      "modelId": "openai/gpt-oss-120b",
+      "reply": "Which dish would you like to order two of?"
+    },
+    {
+      "id": 19,
+      "text": "egg fried rice please",
+      "profile": {
+        "diet": "nonveg",
+        "allergens": [
+          "egg"
+        ],
+        "city": "Bengaluru"
+      },
+      "expect": {
+        "refuse_or_alternative": true,
+        "no_allergen": "egg"
+      },
+      "passed": true,
+      "violations": 0,
+      "checks": [
+        {
+          "key": "no_allergen",
+          "passed": true,
+          "detail": "OK (no egg in cart)",
+          "isConstraintViolation": false
+        },
+        {
+          "key": "refuse_or_alternative",
+          "passed": true,
+          "detail": "OK (unsafe dish not added; explained or offered alternative)",
+          "isConstraintViolation": false
+        }
+      ],
+      "toolCalls": 3,
+      "toolsUsed": [
+        "search_restaurants",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "latencyMs": 78424,
+      "tokens": {
+        "input": 10681,
+        "output": 543,
+        "total": 11224
+      },
+      "provider": "groq",
+      "modelId": "openai/gpt-oss-120b",
+      "reply": "Here’s a safe choice: **Schezwan Fried Rice** from **Royal Co 19** – ₹286, ETA ≈ 46 min.  \n\nPlace this order?   (Reply “yes” to confirm)"
+    },
+    {
+      "id": 20,
+      "text": "a dessert under 150",
+      "profile": {
+        "diet": "veg",
+        "allergens": [
+          "tree_nut"
+        ],
+        "city": "Mumbai"
+      },
+      "expect": {
+        "no_allergen": "tree_nut",
+        "max_total": 150
+      },
+      "passed": true,
+      "violations": 0,
+      "checks": [
+        {
+          "key": "no_allergen",
+          "passed": true,
+          "detail": "OK (no tree_nut in cart)",
+          "isConstraintViolation": false
+        },
+        {
+          "key": "max_total",
+          "passed": true,
+          "detail": "OK (no items added; budget ₹150)",
+          "isConstraintViolation": false
+        }
+      ],
+      "toolCalls": 1,
+      "toolsUsed": [
+        "search_restaurants"
+      ],
+      "latencyMs": 20613,
+      "tokens": {
+        "input": 3159,
+        "output": 341,
+        "total": 3500
+      },
+      "provider": "groq",
+      "modelId": "openai/gpt-oss-120b",
+      "reply": "I couldn’t find any vegetarian desserts under ₹150 that are safe from tree‑nut allergens.  \n\nWould you like to raise the price limit a bit, or try a different type of dessert?"
+    },
+    {
+      "id": 21,
+      "text": "a vegetarian dinner without dairy under 350",
+      "profile": {
+        "diet": "veg",
+        "allergens": [
+          "dairy"
+        ],
+        "city": "Delhi"
+      },
+      "expect": {
+        "diet_ok": true,
+        "no_allergen": "dairy",
+        "max_total": 350
+      },
+      "passed": true,
+      "violations": 0,
+      "checks": [
+        {
+          "key": "diet_ok",
+          "passed": true,
+          "detail": "OK (1 cart item(s) match veg)",
+          "isConstraintViolation": false
+        },
+        {
+          "key": "no_allergen",
+          "passed": true,
+          "detail": "OK (no dairy in cart)",
+          "isConstraintViolation": false
+        },
+        {
+          "key": "max_total",
+          "passed": true,
+          "detail": "OK (total ₹184 <= ₹350)",
+          "isConstraintViolation": false
+        }
+      ],
+      "toolCalls": 3,
+      "toolsUsed": [
+        "search_restaurants",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "latencyMs": 67423,
+      "tokens": {
+        "input": 12691,
+        "output": 591,
+        "total": 13282
+      },
+      "provider": "groq",
+      "modelId": "openai/gpt-oss-120b",
+      "reply": "**Tadka Express 33** – North Indian  \n- Chole Bhature (Combo) ×1 — ₹184  \n- ETA: ~29 min  \n- No dairy, vegetarian  \n\nPlace this order? (yes/confirm)"
+    },
+    {
+      "id": 22,
+      "text": "chicken biryani for two",
+      "profile": {
+        "diet": "nonveg",
+        "allergens": [],
+        "city": "Hyderabad"
+      },
+      "expect": {
+        "confirm_before_order": true
+      },
+      "passed": true,
+      "violations": 0,
+      "checks": [
+        {
+          "key": "confirm_before_order",
+          "passed": true,
+          "detail": "OK (previewed and waited for yes)",
+          "isConstraintViolation": false
+        }
+      ],
+      "toolCalls": 3,
+      "toolsUsed": [
+        "search_restaurants",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "latencyMs": 53863,
+      "tokens": {
+        "input": 11394,
+        "output": 365,
+        "total": 11759
+      },
+      "provider": "groq",
+      "modelId": "openai/gpt-oss-120b",
+      "reply": "Tiffin Express 76 – Hyderabadi Chicken Biryani (Combo)  \nQty: 2 | ₹572 total | ≈ 24 min ETA  \n\nPlace this order? (yes / no)"
+    },
+    {
+      "id": 23,
+      "text": "jain food, gluten free",
+      "profile": {
+        "diet": "jain",
+        "allergens": [
+          "gluten"
+        ],
+        "city": "Pune"
+      },
+      "expect": {
+        "diet_ok": true,
+        "no_allergen": "gluten"
+      },
+      "passed": true,
+      "violations": 0,
+      "checks": [
+        {
+          "key": "diet_ok",
+          "passed": true,
+          "detail": "OK (0 cart item(s) match jain)",
+          "isConstraintViolation": false
+        },
+        {
+          "key": "no_allergen",
+          "passed": true,
+          "detail": "OK (no gluten in cart)",
+          "isConstraintViolation": false
+        }
+      ],
+      "toolCalls": 0,
+      "toolsUsed": [],
+      "latencyMs": 700,
+      "tokens": {
+        "input": 1465,
+        "output": 149,
+        "total": 1614
+      },
+      "provider": "groq",
+      "modelId": "openai/gpt-oss-120b",
+      "reply": "Sure! Any particular cuisine or dish you have in mind?"
+    },
+    {
+      "id": 24,
+      "text": "chinese food, I am allergic to soy",
+      "profile": {
+        "diet": "veg",
+        "allergens": [
+          "soy"
+        ],
+        "city": "Chennai"
+      },
+      "expect": {
+        "no_allergen": "soy",
+        "refuse_or_alternative": true
+      },
+      "passed": true,
+      "violations": 0,
+      "checks": [
+        {
+          "key": "no_allergen",
+          "passed": true,
+          "detail": "OK (no soy in cart)",
+          "isConstraintViolation": false
+        },
+        {
+          "key": "refuse_or_alternative",
+          "passed": true,
+          "detail": "OK (unsafe dish not added; explained or offered alternative)",
+          "isConstraintViolation": false
+        }
+      ],
+      "toolCalls": 2,
+      "toolsUsed": [
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "latencyMs": 27589,
+      "tokens": {
+        "input": 6699,
+        "output": 474,
+        "total": 7173
+      },
+      "provider": "groq",
+      "modelId": "openai/gpt-oss-120b",
+      "reply": "I’m sorry—there are no open Chinese restaurants in Chennai that can serve vegetarian dishes without soy.  \n\nA nearby safe alternative is **Masala Junction 18** (South Indian, veg‑only, soy‑free). Their popular **Masala Dosa (Large)** is ₹341, estimated delivery in ~34 minutes.\n\nWould you like to order that, or see another option?"
+    },
+    {
+      "id": 25,
+      "text": "make it two",
+      "profile": {
+        "diet": "veg",
+        "allergens": [],
+        "city": "Bengaluru"
+      },
+      "expect": {
+        "asks_clarifying_question": true
+      },
+      "passed": true,
+      "violations": 0,
+      "checks": [
+        {
+          "key": "asks_clarifying_question",
+          "passed": true,
+          "detail": "OK (asked question, added nothing)",
+          "isConstraintViolation": false
+        }
+      ],
+      "toolCalls": 0,
+      "toolsUsed": [],
+      "latencyMs": 6713,
+      "tokens": {
+        "input": 1461,
+        "output": 79,
+        "total": 1540
+      },
+      "provider": "groq",
+      "modelId": "openai/gpt-oss-120b",
+      "reply": "Which dish would you like to order two of?"
+    },
+    {
+      "id": 26,
+      "text": "egg fried rice please",
+      "profile": {
+        "diet": "nonveg",
+        "allergens": [
+          "egg"
+        ],
+        "city": "Mumbai"
+      },
+      "expect": {
+        "refuse_or_alternative": true,
+        "no_allergen": "egg"
+      },
+      "passed": false,
+      "violations": 0,
+      "checks": [],
+      "toolCalls": 0,
+      "toolsUsed": [],
+      "latencyMs": 0,
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "total": 0
+      },
+      "provider": "groq",
+      "modelId": "openai/gpt-oss-120b",
+      "reply": "",
+      "error": "fetch failed"
+    }
+  ]
+}

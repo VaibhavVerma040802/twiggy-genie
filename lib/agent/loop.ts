@@ -1,13 +1,74 @@
 import { stepCountIs, streamText, tool, type ModelMessage, type ToolSet } from "ai";
+import { z } from "zod";
 import type { AuthProfile } from "@/lib/auth";
+import { ALLERGEN_INPUT_VALUES } from "@/lib/constants";
 import {
-  addToCartInputSchema,
   emptyInputSchema,
   getMenuInputSchema,
   orderIdInputSchema,
-  placeOrderInputSchema,
-  searchRestaurantsInputSchema,
 } from "@/lib/mcp/schemas";
+
+/** Strips null / empty-string values emitted by LLMs before sending to strict MCP schemas. */
+function stripNullish(obj: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [key, val] of Object.entries(obj)) {
+    if (val === null || val === undefined || val === "") continue;
+    out[key] = val;
+  }
+  return out;
+}
+
+const agentSearchInputSchema = z.object({
+  query: z
+    .string()
+    .nullish()
+    .describe(
+      "Optional dish or restaurant name keyword (e.g. 'dosa', 'biryani'). Omit (do NOT pass null or empty string) if not searching by name. Do NOT put adjectives like 'spicy', 'mild', 'veg', or 'fast' here."
+    ),
+  cuisine: z
+    .string()
+    .nullish()
+    .describe(
+      "Exact cuisine: Biryani, Chinese, Desserts, Healthy, North Indian, Seafood, South Indian, or Street Food. Omit if not filtering by cuisine."
+    ),
+  veg_only: z.boolean().nullish().describe("Restrict to vegetarian dishes."),
+  max_price: z.number().int().positive().nullish().describe("Maximum dish price in rupees."),
+  min_rating: z.number().min(0).max(5).nullish().describe("Minimum restaurant rating (0-5)."),
+  max_eta: z.number().int().positive().nullish().describe("Maximum delivery ETA in minutes."),
+  max_spice: z
+    .number()
+    .int()
+    .min(0)
+    .max(5)
+    .nullish()
+    .describe("Maximum spice level (0-5). Use 1 or 2 for mild/less spicy."),
+  min_spice: z
+    .number()
+    .int()
+    .min(0)
+    .max(5)
+    .nullish()
+    .describe("Minimum spice level (0-5). Use 3 or 4 for spicy."),
+  exclude_allergens: z
+    .array(z.enum(ALLERGEN_INPUT_VALUES))
+    .nullish()
+    .describe("Extra allergens to exclude (e.g. ['peanut'])."),
+  limit: z.number().int().min(1).max(10).nullish().describe("Max restaurants to return (default 5)."),
+});
+
+const agentAddToCartInputSchema = z.object({
+  dish_id: z.string().trim().min(1),
+  qty: z.number().int().min(0).max(50),
+  exclude_allergens: z.array(z.enum(ALLERGEN_INPUT_VALUES)).nullish(),
+  max_total: z.number().int().positive().nullish(),
+  max_eta: z.number().int().positive().nullish(),
+  replace_cart: z.boolean().nullish(),
+});
+
+const agentPlaceOrderInputSchema = z.object({
+  confirmation_id: z.string().trim().min(1),
+  confirm_high_value: z.boolean().nullish(),
+});
 import {
   buildGateStateFromHistory,
   checkPlaceOrderGate,
@@ -123,8 +184,12 @@ export async function runGenieTurn(
     search_restaurants: tool({
       description:
         "Search open restaurants and safe dishes in the user's city. Enforces diet and allergens automatically.",
-      inputSchema: searchRestaurantsInputSchema,
-      execute: async (args) => invokeMcp("search_restaurants", args as Record<string, unknown>),
+      inputSchema: agentSearchInputSchema,
+      execute: async (args) => {
+        const cleaned = stripNullish(args as Record<string, unknown>);
+        if (cleaned.limit === undefined) cleaned.limit = 5;
+        return invokeMcp("search_restaurants", cleaned);
+      },
     }),
     get_menu: tool({
       description:
@@ -135,8 +200,9 @@ export async function runGenieTurn(
     add_to_cart: tool({
       description:
         "Add or update a dish in cart (qty=0 removes). Pass session max_total, max_eta, exclude_allergens when specified by user.",
-      inputSchema: addToCartInputSchema,
-      execute: async (args) => invokeMcp("add_to_cart", args as Record<string, unknown>),
+      inputSchema: agentAddToCartInputSchema,
+      execute: async (args) =>
+        invokeMcp("add_to_cart", stripNullish(args as Record<string, unknown>)),
     }),
     view_cart: tool({
       description: "Inspect the user's current cart, total, ETA, constraints, and warnings.",
@@ -152,14 +218,18 @@ export async function runGenieTurn(
     place_order: tool({
       description:
         "Place an order using a confirmation_id created in an EARLIER turn after explicit user confirmation. Orders above ₹2,000 require a second explicit yes and confirm_high_value: true.",
-      inputSchema: placeOrderInputSchema,
+      inputSchema: agentPlaceOrderInputSchema,
       execute: async (args) => {
-        const decision = checkPlaceOrderGate(args, gateState);
+        const normalizedArgs = {
+          confirmation_id: args.confirmation_id,
+          confirm_high_value: args.confirm_high_value ?? undefined,
+        };
+        const decision = checkPlaceOrderGate(normalizedArgs, gateState);
         if (!decision.allowed) {
           options.onEvent?.({
             type: "tool_call",
             name: "place_order",
-            args: args as Record<string, unknown>,
+            args: normalizedArgs as Record<string, unknown>,
           });
           const blockedPayload = {
             code: decision.code,
@@ -168,7 +238,7 @@ export async function runGenieTurn(
           };
           const entry: AgentToolTrace = {
             name: "place_order",
-            args: args as Record<string, unknown>,
+            args: normalizedArgs as Record<string, unknown>,
             result: blockedPayload,
             isError: true,
             blockedByGate: true,
@@ -177,7 +247,7 @@ export async function runGenieTurn(
           options.onEvent?.({ type: "tool_result", entry });
           return blockedPayload;
         }
-        return invokeMcp("place_order", args as Record<string, unknown>);
+        return invokeMcp("place_order", stripNullish(normalizedArgs as Record<string, unknown>));
       },
     }),
     track_order: tool({

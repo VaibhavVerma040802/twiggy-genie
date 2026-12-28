@@ -64,7 +64,11 @@ export async function retryOn429<T>(
       const isRateLimit = status === 429 || /\b429\b|rate.?limit/i.test(msg);
       if (!isRateLimit || attempt >= maxRetries) throw err;
       attempt += 1;
-      await new Promise((resolve) => setTimeout(resolve, 1500 * attempt));
+      const waitMatch = msg.match(/try again in\s+(\d+(?:\.\d+)?)s/i);
+      const waitMs = waitMatch
+        ? Math.min(35_000, Math.ceil(Number(waitMatch[1]) * 1000) + 1000)
+        : 4000 * attempt;
+      await new Promise((resolve) => setTimeout(resolve, waitMs));
     }
   }
 }

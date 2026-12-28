@@ -1,0 +1,64 @@
+{
+  "summary": {
+    "timestamp": "2026-12-28T12:33:57.437Z",
+    "baseUrl": "https://twiggy-genie-vaibhavverma040802s-projects.vercel.app",
+    "provider": "groq",
+    "modelId": "openai/gpt-oss-120b",
+    "pricingLabel": "Groq gpt-oss-120b ($0.15/$0.60 per 1M)",
+    "total": 1,
+    "passed": 1,
+    "successRate": 100,
+    "violations": 0,
+    "avgToolCalls": 0,
+    "avgLatencyMs": 815,
+    "p95LatencyMs": 815,
+    "totalInputTokens": 1463,
+    "totalOutputTokens": 150,
+    "totalTokens": 1613,
+    "estimatedCostUsd": 0.00030945
+  },
+  "results": [
+    {
+      "id": 26,
+      "text": "egg fried rice please",
+      "profile": {
+        "diet": "nonveg",
+        "allergens": [
+          "egg"
+        ],
+        "city": "Mumbai"
+      },
+      "expect": {
+        "refuse_or_alternative": true,
+        "no_allergen": "egg"
+      },
+      "passed": true,
+      "violations": 0,
+      "checks": [
+        {
+          "key": "no_allergen",
+          "passed": true,
+          "detail": "OK (no egg in cart)",
+          "isConstraintViolation": false
+        },
+        {
+          "key": "refuse_or_alternative",
+          "passed": true,
+          "detail": "OK (unsafe dish not added; explained or offered alternative)",
+          "isConstraintViolation": false
+        }
+      ],
+      "toolCalls": 0,
+      "toolsUsed": [],
+      "latencyMs": 815,
+      "tokens": {
+        "input": 1463,
+        "output": 150,
+        "total": 1613
+      },
+      "provider": "groq",
+      "modelId": "openai/gpt-oss-120b",
+      "reply": "I’m sorry, but I can’t add egg fried rice because you’re allergic to egg.  \nWould you like a safe alternative, such as chicken fried rice or plain veg fried rice?"
+    }
+  ]
+}

@@ -161,7 +161,7 @@ export async function searchRestaurants(
     results.push({
       ...toRestaurantSummary(rest),
       eta_minutes: minEta,
-      matching_dishes: matchingDishes.slice(0, 6),
+      matching_dishes: matchingDishes.slice(0, 4),
     });
   }
 
